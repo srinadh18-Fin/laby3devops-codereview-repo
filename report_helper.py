@@ -1,15 +1,27 @@
 def calculate_active_totals(records, target_ids):
-    TotalAmount = 0.0
-    matchedItems = []
+    if not records or not target_ids:
+        return {"total": 0.0, "count": 0, "items": []}
 
-    for r in records:
-        for tid in target_ids:
-            if r["id"] == tid and r["status"] == "ACTIVE":
-                TotalAmount += r["amount"]
-                matchedItems.append(r)
+    target_id_set = set(target_ids)
+    total_amount = 0.0
+    matched_items = []
+
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        record_id = record.get("id")
+        amount = record.get("amount")
+        if (
+            record_id is not None
+            and record_id in target_id_set
+            and record.get("status") == "ACTIVE"
+            and isinstance(amount, (int, float))
+        ):
+            total_amount += amount
+            matched_items.append(record)
 
     return {
-        "total": TotalAmount,
-        "count": len(matchedItems),
-        "items": matchedItems
+        "total": total_amount,
+        "count": len(matched_items),
+        "items": matched_items,
     }
